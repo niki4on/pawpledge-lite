@@ -1,19 +1,32 @@
-# PawPledge Lite: spotlight the animals that wait longest (DRAFT: fill numbers from results.json after the Kaggle run)
+# PawPledge Lite: spotlight the animals that wait longest
 
-**Problem.** A rescuer's fundraising page has room for a few featured animals, and a lonely "Donate" button rarely moves people. Rescuers have no time and no budget for paid AI.
+**Problem.** A rescuer's fundraising page has room for a few featured animals. Rescuers have no time and no budget for paid AI. Which animals should get the slots?
 
-**System.** A static web app (link: TODO). A rescuer enters an animal's profile; a logistic regression trained on PetFinder.my's Adoption Prediction data returns the chance the animal will still be waiting 31+ days. The top animals fill the spotlight slots, each with a "Sponsor care" pledge button. Scoring is a dot product in the browser: no server, no API, no tracking.
+**System.** A static web app (live link: https://niki4on.github.io/pawpledge-lite/, code: https://github.com/niki4on/pawpledge-lite). A rescuer enters an animal's profile. A logistic regression trained on PetFinder.my's Adoption Prediction data returns the chance the animal is still waiting after 30 days. The top animals fill the spotlight slots, each with a "Sponsor care" pledge button. Scoring is a dot product in the visitor's browser: no server, no API, no tracking. The model file is 2.4 KB.
 
-**Who pays, how money reaches rescuers.** Supporters pledge small amounts (EUR 3 to 25). In production a hosted checkout from the payment provider pays out directly to the rescuer's verified account; PetFinder.my would only embed the page. Simulated here: the checkout, all donation amounts and conversion rates. No payment is taken.
+**Who pays and how money reaches rescuers.** Supporters pledge small amounts (EUR 3 to 25). In production a hosted checkout from a payment provider would pay out directly to the rescuer's verified account, and PetFinder.my would only embed the page. Simulated in this project: the checkout, every donation amount and every conversion rate. No payment is taken.
 
-**Model and validation (measured).** Target: AdoptionSpeed >= 3. Features: 8 numeric and 9 categorical profile fields; no images or text embeddings. 5-fold GroupKFold by RescuerID. Baselines: prior rate, age-only logistic regression. Reference: gradient boosting on the same features.
-Results: TODO table (AUC, PR-AUC, Brier, precision and lift at top 20%) and cluster-bootstrap CI of the gain over age-only. Spotlight precision: share of 5 slots in a pool of 40 going to animals that really waited: random TODO, age-only TODO, ours TODO. Calibration and weak segments: TODO.
-Photo tips from Pawpularity flags: ridge R2 TODO (known to be low; shown as associations only).
+**Model and validation (measured on the real data, 14,993 animals).** Target: AdoptionSpeed >= 3 (not adopted within 30 days), 49.7% of animals. Features: 8 numeric and 9 categorical profile fields, no images, no text embeddings. 5-fold cross-validation grouped by RescuerID, so one rescuer never sits in both train and test.
 
-**Abuse resistance (simulated).** Honeypot, minimum dwell time, one pledge per minute per session: on simulated sessions TODO% of bots blocked, TODO% of humans wrongly blocked. Stops simple bots only; production needs payment-provider fraud checks and CAPTCHA.
+| Model | AUC | PR-AUC | Brier | Precision at top 20% |
+|---|---|---|---|---|
+| Always predict the average | 0.487 | 0.489 | 0.250 | 0.477 |
+| Age only (the obvious rule) | 0.604 | 0.570 | 0.244 | 0.597 |
+| **This model (logistic regression)** | **0.671** | 0.663 | 0.228 | 0.730 |
+| Gradient boosting (heavier reference) | 0.685 | 0.678 | 0.224 | 0.744 |
 
-**Cost per 1,000 active users per month.** Hosting EUR 0 on a free static tier; server CPU EUR 0; data transfer about 0.24 GB, EUR 0.02 even with no free tier. Simulated funds per 1,000 users: EUR TODO (p10 / median / p90) under stated assumptions; of that, directed to long-waiting animals: TODO vs TODO random.
+The gain over the age-only rule is +0.067 AUC, 95% CI [0.054, 0.081], from a bootstrap over rescuers. Gradient boosting adds only +0.014 [0.008, 0.019], which is why the simple model ships. AUC 0.67 is a modest signal, not a strong predictor: the model helps rank, it does not decide.
 
-**Limitations.** No real donation data exists in the competition data, so the benefit is directional: we show where attention goes, not that giving rises. Adoption delay is a proxy for need. Fee is in local currency. Model reflects Malaysian listings.
+**Spotlight test (held-out predictions).** Pool of 40 animals, 5 slots. Share of the 5 slots that go to animals that really waited: random 0.50, age-only 0.59, this model 0.75.
 
-Word budget 1,500; keep under 900.
+**Photo tips: negative result.** A ridge model on Pawpularity photo flags explains almost nothing on held-out data (R2 = 0.0006). The app shows no photo advice.
+
+**Abuse resistance (simulated traffic).** Honeypot field, minimum dwell time, and at most 2 pledges per minute. On simulated sessions 97.9% of bots were blocked and 0.2% of humans wrongly blocked. This stops simple bots only. Production needs the payment provider's fraud checks and a CAPTCHA.
+
+**Cost per 1,000 active users per month.** Hosting EUR 0 on a free static tier. Server CPU EUR 0. Data transfer about 0.24 GB, EUR 0.02 even with no free tier. Scoring takes about 26 microseconds per profile in Python.
+
+**Simulated funds (scenario, not a result).** Assumptions: monthly conversion triangular 0.4% / 1.2% / 3.0%, average gift triangular EUR 4 / 9 / 22. Per 1,000 users: EUR 80 / 161 / 303 (p10 / median / p90). Of that, EUR 122 median goes to long-waiting animals with the model spotlight versus EUR 80 with a random spotlight. These are simulation outputs: the competition data has no donation information.
+
+**Limitations.** Adoption delay is a proxy for need, not proof that attention raises giving. The model reflects Malaysian listings from the training period. The fee field is in local currency. The lowest-risk decile is slightly under-predicted (0.24 predicted, 0.29 observed). Data use follows the competition rules: non-commercial, competition data is not redistributed (the repository holds only the fitted model, aggregate results and synthetic test profiles).
+
+**Reproduce.** Public Kaggle Notebook: NOTEBOOK_URL. Repository: https://github.com/niki4on/pawpledge-lite (MIT code, CC BY 4.0 docs).
