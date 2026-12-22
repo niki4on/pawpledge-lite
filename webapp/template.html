@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PawPledge Lite: spotlight the animals that wait longest</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6577;--bg:#f6f3ee;--card:#fff;--acc:#d9622b;--acc2:#2b7a6b;--line:#e3ddd2}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:20px 16px;background:var(--ink);color:#fff}header h1{margin:0;font-size:1.3rem}header p{margin:4px 0 0;color:#cdd3df;font-size:.92rem}
+.sim{background:#fff3cd;border-bottom:1px solid #ecd58a;padding:8px 16px;font-size:.88rem}
+nav{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}nav button{border:1px solid var(--line);background:#ece6db;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);border-bottom-color:var(--card);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:0 16px 40px}section{background:var(--card);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:18px;margin-top:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:2px}
+input,select,textarea{width:100%;padding:8px;border:1px solid #cfc8bb;border-radius:6px;font:inherit;background:#fff}textarea{min-height:70px}
+button.primary{background:var(--acc);color:#fff;border:0;padding:10px 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}button.primary:disabled{opacity:.5}
+.result{margin-top:16px;padding:14px;border-radius:10px;background:#f2f7f5;border:1px solid #cfe3dd}.big{font-size:2rem;font-weight:700}
+.bar{height:10px;border-radius:5px;background:#e8e2d6;overflow:hidden;margin:6px 0}.bar>i{display:block;height:100%;background:var(--acc)}
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.pet{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}.pet.spot{border:2px solid var(--acc);background:#fff8f3}
+.badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:#eee;color:var(--mut)}.badge.hot{background:var(--acc);color:#fff}
+dialog{border:0;border-radius:12px;max-width:420px;width:92%;padding:20px}dialog::backdrop{background:#0006}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+small,.mut{color:var(--mut)}ul.parts{margin:8px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header><h1>PawPledge Lite</h1><p>Point scarce fundraising attention at the animals most likely to wait longest. Runs fully in your browser: no server, no tracking.</p></header>
+<div class="sim"><b>Simulation notice.</b> Demo animals are synthetic. Pledges here are simulated: no payment is taken and nothing is sent anywhere. The probability comes from a model trained on PetFinder.my historical adoption data (see the notebook).</div>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-tab="check">Check an animal</button>
+<button role="tab" aria-selected="false" data-tab="queue">Spotlight queue</button>
+<button role="tab" aria-selected="false" data-tab="cost">Cost and honesty</button>
+</nav>
+<main>
+<section id="check">
+<h2 style="margin-top:0">How long might this animal wait?</h2>
+<p class="mut">Fill in what you already know about the animal. The score is the model's estimated chance that it will still be waiting 31 days or more after listing.</p>
+<form id="f" class="grid">
+<div><label for="Type">Species</label><select id="Type"><option value="1">Dog</option><option value="2">Cat</option></select></div>
+<div><label for="Age">Age (months)</label><input id="Age" type="number" min="0" max="240" value="6"></div>
+<div><label for="Gender">Gender</label><select id="Gender"><option value="1">Male</option><option value="2">Female</option><option value="3">Mixed / group</option></select></div>
+<div><label for="MaturitySize">Size</label><select id="MaturitySize"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></div>
+<div><label for="FurLength">Fur</label><select id="FurLength"><option value="1">Short</option><option value="2">Medium</option><option value="3">Long</option></select></div>
+<div><label for="Health">Health</label><select id="Health"><option value="1">Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></div>
+<div><label for="Vaccinated">Vaccinated</label><select id="Vaccinated"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></div>
+<div><label for="Dewormed">Dewormed</label><select id="Dewormed"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></div>
+<div><label for="Sterilized">Sterilized</label><select id="Sterilized"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></div>
+<div><label for="PhotoAmt">Photos</label><input id="PhotoAmt" type="number" min="0" max="30" value="2"></div>
+<div><label for="VideoAmt">Videos</label><input id="VideoAmt" type="number" min="0" max="5" value="0"></div>
+<div><label for="Fee">Adoption fee</label><input id="Fee" type="number" min="0" max="5000" value="0"></div>
+<div style="grid-column:1/-1"><label for="Description">Description</label><textarea id="Description" placeholder="A few sentences about the animal"></textarea></div>
+<div style="grid-column:1/-1"><button class="primary" type="submit">Check</button></div>
+</form>
+<div id="out" class="result" hidden aria-live="polite"></div>
+</section>
+
+<section id="queue" hidden>
+<h2 style="margin-top:0">Spotlight queue</h2>
+<p class="mut">A rescuer page has few spotlight slots. Choose how many; the model fills them with the animals most likely to wait longest, and each gets a "Sponsor care" pledge button. <b>Synthetic demo animals.</b></p>
+<div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+<div><label for="slots">Spotlight slots</label><select id="slots"><option>3</option><option selected>5</option><option>8</option></select></div>
+<div><button class="primary" id="reshuffle" type="button">New demo pool</button></div>
+<div style="margin-left:auto" class="mut">Simulated pledges this session: <b id="ledger">0</b> (EUR <b id="ledgerSum">0</b>)</div>
+</div>
+<div id="pets" class="pets"></div>
+</section>
+
+<section id="cost" hidden>
+<h2 style="margin-top:0">Cost and honesty</h2>
+<table id="costTable"></table>
+<h3>Measured, simulated, assumed</h3>
+<ul>
+<li><b>Measured</b> (notebook, real data, group cross-validation by rescuer): how well the score finds long-waiting animals compared with simple baselines.</li>
+<li><b>Simulated</b>: donations, conversion rates, bot traffic, and every euro figure. PetFinder data contains no donations.</li>
+<li><b>Not claimed</b>: that spotlighting raises total giving. The design assumes giving is limited by attention, and directs it where the data says need lasts longest.</li>
+<li><b>Abuse guard</b> (this page): hidden honeypot, minimum time on the pledge form, one pledge per minute per session. It stops simple bots only. A live system needs the payment provider's own fraud checks and a CAPTCHA.</li>
+</ul>
+<h3>Who pays and how money reaches rescuers</h3>
+<p>Supporters pledge a small amount to sponsor an animal's care. In a live deployment the payment provider (for example a hosted checkout from Stripe or Mollie) pays out to the rescuer's verified account; the platform adds no server of its own. Here the checkout is simulated.</p>
+</section>
+</main>
+
+<dialog id="dlg">
+<form method="dialog" id="pledge">
+<h3 style="margin-top:0">Sponsor care for <span id="dname"></span></h3>
+<p class="mut" style="margin-top:0"><b>Simulated checkout.</b> No payment is taken.</p>
+<label for="amt">Amount (EUR)</label>
+<select id="amt"><option>3</option><option selected>5</option><option>10</option><option>25</option></select>
+<div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+<p id="gmsg" class="mut" role="status"></p>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="primary" id="confirm" type="submit">Pledge (simulated)</button><button type="button" id="cancel">Cancel</button></div>
+</form>
+</dialog>
+
+<script>/*SCORE_JS*/</script>
+<script>
+var MODEL = /*MODEL_JSON*/null;
+var RESULTS = /*RESULTS_JSON*/null;
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var LABEL = {age_log: "Age", qty_log: "Group size", fee_pos: "Has adoption fee", fee_log: "Fee size", video: "Videos", photo: "Photos", words_log: "Description length", mixed: "Mixed breed"};
+  var CATNAME = {Type: "Species", Gender: "Gender", MaturitySize: "Size", FurLength: "Fur", Vaccinated: "Vaccination", Dewormed: "Deworming", Sterilized: "Sterilisation", Health: "Health", Breed1: "Breed"};
+  function nice(n) { if (LABEL[n]) return LABEL[n]; var f = n.split("=")[0]; return CATNAME[f] || n; }
+
+  // tabs
+  var tabs = document.querySelectorAll("nav button");
+  tabs.forEach(function (b) { b.addEventListener("click", function () {
+    tabs.forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+    ["check", "queue", "cost"].forEach(function (t) { $(t).hidden = t !== b.dataset.tab; });
+  }); });
+
+  function readForm() {
+    var r = {}; ["Type","Age","Gender","MaturitySize","FurLength","Health","Vaccinated","Dewormed","Sterilized","PhotoAmt","VideoAmt","Fee","Description"].forEach(function (k) { r[k] = $(k).value; });
+    r.Breed1 = 0; r.Breed2 = 0; r.Quantity = 1; return r;
+  }
+  function band(p) { return p >= 0.45 ? "High: spotlight candidate" : p >= 0.28 ? "Medium" : "Lower"; }
+  function explain(parts) {
+    var up = parts.filter(function (x) { return x.value > 0.05; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 3);
+    var dn = parts.filter(function (x) { return x.value < -0.05; }).sort(function (a, b) { return a.value - b.value; }).slice(0, 3);
+    var li = function (a, s) { return a.map(function (x) { return "<li>" + nice(x.name) + " " + s + "</li>"; }).join(""); };
+    return "<ul class='parts'>" + li(up, "raises the estimate") + li(dn, "lowers the estimate") + "</ul>";
+  }
+  $("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var row = readForm(), age = parseFloat(row.Age);
+    if (isNaN(age) || age < 0) { alert("Enter the age in months."); return; }
+    var s = PawScore.score(MODEL, row), pct = Math.round(s.p * 100);
+    var base = RESULTS && RESULTS.base_rate ? Math.round(RESULTS.base_rate * 100) : null;
+    $("out").hidden = false;
+    $("out").innerHTML = "<div class='big'>" + pct + "%</div><div>estimated chance of waiting 31+ days. <b>" + band(s.p) + "</b></div><div class='bar'><i style='width:" + pct + "%'></i></div>" +
+      (base !== null ? "<small>Average in the training data: " + base + "%.</small>" : "") + explain(s.parts) +
+      "<small>Statistical association from historical listings, not a diagnosis of any individual animal.</small>";
+  });
+
+  // demo pool (synthetic, seeded)
+  var seed = 11;
+  function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+  function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+  var NAMES = ["Misty","Bruno","Luna","Pip","Tango","Olive","Max","Nala","Rocky","Suki","Coco","Biscuit","Mochi","Ziggy","Daisy","Otis","Pepper","Juno","Milo","Poppy","Kiwi","Scout","Hazel","Rex"];
+  function makePool() {
+    var pool = [];
+    for (var i = 0; i < 24; i++) {
+      pool.push({Name: NAMES[i], Type: pick([1, 2]), Age: Math.floor(rnd() * rnd() * 60), Gender: pick([1, 2]), MaturitySize: pick([1, 2, 2, 3]), FurLength: pick([1, 1, 2, 3]),
+        Health: pick([1, 1, 1, 2, 3]), Vaccinated: pick([1, 1, 2, 3]), Dewormed: pick([1, 1, 2]), Sterilized: pick([1, 2, 3]), PhotoAmt: Math.floor(rnd() * 6),
+        VideoAmt: pick([0, 0, 0, 1]), Fee: pick([0, 0, 0, 50]), Breed1: 0, Breed2: 0, Quantity: 1, Description: new Array(Math.floor(rnd() * 70)).join("word ")});
+    }
+    return pool;
+  }
+  var pool = makePool(), ledgerN = 0, ledgerSum = 0, current = null, openedAt = 0, lastPledge = 0;
+  function renderPets() {
+    var k = parseInt($("slots").value, 10);
+    var scored = pool.map(function (p) { return {p: p, s: PawScore.score(MODEL, p)}; }).sort(function (a, b) { return b.s.p - a.s.p; });
+    $("pets").innerHTML = scored.map(function (x, i) {
+      var hot = i < k, pct = Math.round(x.s.p * 100), sp = x.p.Type === 1 ? "Dog" : "Cat";
+      return "<div class='pet" + (hot ? " spot" : "") + "'><span class='badge" + (hot ? " hot" : "") + "'>" + (hot ? "Spotlight" : "Listed") + "</span> <small>synthetic</small>" +
+        "<h4 style='margin:6px 0 0'>" + x.p.Name + "</h4><small>" + sp + ", " + x.p.Age + " months</small><div class='bar'><i style='width:" + pct + "%'></i></div><small>" + pct + "% chance of waiting 31+ days</small>" +
+        (hot ? "<div style='margin-top:8px'><button class='primary' data-name='" + x.p.Name + "'>Sponsor care</button></div>" : "") + "</div>";
+    }).join("");
+    document.querySelectorAll("#pets button[data-name]").forEach(function (b) { b.addEventListener("click", function () {
+      current = b.dataset.name; $("dname").textContent = current; $("gmsg").textContent = ""; $("website").value = ""; openedAt = Date.now(); $("dlg").showModal(); }); });
+  }
+  $("slots").addEventListener("change", renderPets);
+  $("reshuffle").addEventListener("click", function () { pool = makePool(); renderPets(); });
+  $("cancel").addEventListener("click", function () { $("dlg").close(); });
+  $("pledge").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var dwell = (Date.now() - openedAt) / 1000, now = Date.now();
+    // abuse guard: honeypot, minimum dwell, per-session rate limit
+    if ($("website").value) { $("gmsg").textContent = "Blocked (automated form fill)."; return; }
+    if (dwell < 3) { $("gmsg").textContent = "Please review the pledge for a few seconds first."; return; }
+    if (now - lastPledge < 60000) { $("gmsg").textContent = "One pledge per minute per session."; return; }
+    lastPledge = now; ledgerN++; ledgerSum += parseInt($("amt").value, 10);
+    $("ledger").textContent = ledgerN; $("ledgerSum").textContent = ledgerSum; $("dlg").close();
+  });
+
+  // cost tab
+  var rows = [["Server needed", "None (static files)"], ["Model size", RESULTS && RESULTS.cost ? RESULTS.cost.model_json_kb + " KB" : "n/a"],
+    ["Inference", "In the visitor's browser, microseconds per profile"], ["Server CPU cost", "EUR 0"], ["Static hosting", "EUR 0 on free tiers"]];
+  if (RESULTS && RESULTS.cost) rows.push(["Data transfer per 1,000 users per month", RESULTS.cost.egress_gb_per_1000_users_month + " GB (EUR " + RESULTS.cost.egress_cost_eur_at_0_08_per_gb_if_not_free + " even without a free tier)"]);
+  if (RESULTS && RESULTS.scenario) rows.push(["Simulated funds per 1,000 users per month (p10 / median / p90)", "EUR " + RESULTS.scenario.funds_per_1000_users_eur_p10_p50_p90.join(" / ") + " (SIMULATION)"]);
+  $("costTable").innerHTML = rows.map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("");
+  renderPets();
+})();
+</script>
+</body>
+</html>
