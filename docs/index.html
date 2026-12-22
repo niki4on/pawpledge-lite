@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PawPledge Lite: spotlight the animals that wait longest</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6577;--bg:#f6f3ee;--card:#fff;--acc:#d9622b;--acc2:#2b7a6b;--line:#e3ddd2}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:20px 16px;background:var(--ink);color:#fff}header h1{margin:0;font-size:1.3rem}header p{margin:4px 0 0;color:#cdd3df;font-size:.92rem}
+.sim{background:#fff3cd;border-bottom:1px solid #ecd58a;padding:8px 16px;font-size:.88rem}
+nav{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}nav button{border:1px solid var(--line);background:#ece6db;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);border-bottom-color:var(--card);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:0 16px 40px}section{background:var(--card);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:18px;margin-top:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:2px}
+input,select,textarea{width:100%;padding:8px;border:1px solid #cfc8bb;border-radius:6px;font:inherit;background:#fff}textarea{min-height:70px}
+button.primary{background:var(--acc);color:#fff;border:0;padding:10px 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}button.primary:disabled{opacity:.5}
+.result{margin-top:16px;padding:14px;border-radius:10px;background:#f2f7f5;border:1px solid #cfe3dd}.big{font-size:2rem;font-weight:700}
+.bar{height:10px;border-radius:5px;background:#e8e2d6;overflow:hidden;margin:6px 0}.bar>i{display:block;height:100%;background:var(--acc)}
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.pet{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}.pet.spot{border:2px solid var(--acc);background:#fff8f3}
+.badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:#eee;color:var(--mut)}.badge.hot{background:var(--acc);color:#fff}
+dialog{border:0;border-radius:12px;max-width:420px;width:92%;padding:20px}dialog::backdrop{background:#0006}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+small,.mut{color:var(--mut)}ul.parts{margin:8px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header><h1>PawPledge Lite</h1><p>Point scarce fundraising attention at the animals most likely to wait longest. Runs fully in your browser: no server, no tracking.</p></header>
+<div class="sim"><b>Simulation notice.</b> Demo animals are synthetic. Pledges here are simulated: no payment is taken and nothing is sent anywhere. The probability comes from a model trained on PetFinder.my historical adoption data (see the notebook).</div>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-tab="check">Check an animal</button>
+<button role="tab" aria-selected="false" data-tab="queue">Spotlight queue</button>
+<button role="tab" aria-selected="false" data-tab="cost">Cost and honesty</button>
+</nav>
+<main>
+<section id="check">
+<h2 style="margin-top:0">How long might this animal wait?</h2>
+<p class="mut">Fill in what you already know about the animal. The score is the model's estimated chance that it will still be waiting 31 days or more after listing.</p>
+<form id="f" class="grid">
+<div><label for="Type">Species</label><select id="Type"><option value="1">Dog</option><option value="2">Cat</option></select></div>
+<div><label for="Age">Age (months)</label><input id="Age" type="number" min="0" max="240" value="6"></div>
+<div><label for="Gender">Gender</label><select id="Gender"><option value="1">Male</option><option value="2">Female</option><option value="3">Mixed / group</option></select></div>
+<div><label for="MaturitySize">Size</label><select id="MaturitySize"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></div>
+<div><label for="FurLength">Fur</label><select id="FurLength"><option value="1">Short</option><option value="2">Medium</option><option value="3">Long</option></select></div>
+<div><label for="Health">Health</label><select id="Health"><option value="1">Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></div>
+<div><label for="Vaccinated">Vaccinated</label><select id="Vaccinated"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></div>
+<div><label for="Dewormed">Dewormed</label><select id="Dewormed"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></div>
+<div><label for="Sterilized">Sterilized</label><select id="Sterilized"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></div>
+<div><label for="PhotoAmt">Photos</label><input id="PhotoAmt" type="number" min="0" max="30" value="2"></div>
+<div><label for="VideoAmt">Videos</label><input id="VideoAmt" type="number" min="0" max="5" value="0"></div>
+<div><label for="Fee">Adoption fee</label><input id="Fee" type="number" min="0" max="5000" value="0"></div>
+<div style="grid-column:1/-1"><label for="Description">Description</label><textarea id="Description" placeholder="A few sentences about the animal"></textarea></div>
+<div style="grid-column:1/-1"><button class="primary" type="submit">Check</button></div>
+</form>
+<div id="out" class="result" hidden aria-live="polite"></div>
+</section>
+
+<section id="queue" hidden>
+<h2 style="margin-top:0">Spotlight queue</h2>
+<p class="mut">A rescuer page has few spotlight slots. Choose how many; the model fills them with the animals most likely to wait longest, and each gets a "Sponsor care" pledge button. <b>Synthetic demo animals.</b></p>
+<div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+<div><label for="slots">Spotlight slots</label><select id="slots"><option>3</option><option selected>5</option><option>8</option></select></div>
+<div><button class="primary" id="reshuffle" type="button">New demo pool</button></div>
+<div style="margin-left:auto" class="mut">Simulated pledges this session: <b id="ledger">0</b> (EUR <b id="ledgerSum">0</b>)</div>
+</div>
+<div id="pets" class="pets"></div>
+</section>
+
+<section id="cost" hidden>
+<h2 style="margin-top:0">Cost and honesty</h2>
+<table id="costTable"></table>
+<h3>Measured, simulated, assumed</h3>
+<ul>
+<li><b>Measured</b> (notebook, real data, group cross-validation by rescuer): how well the score finds long-waiting animals compared with simple baselines.</li>
+<li><b>Simulated</b>: donations, conversion rates, bot traffic, and every euro figure. PetFinder data contains no donations.</li>
+<li><b>Not claimed</b>: that spotlighting raises total giving. The design assumes giving is limited by attention, and directs it where the data says need lasts longest.</li>
+<li><b>Abuse guard</b> (this page): hidden honeypot, minimum time on the pledge form, one pledge per minute per session. It stops simple bots only. A live system needs the payment provider's own fraud checks and a CAPTCHA.</li>
+</ul>
+<h3>Who pays and how money reaches rescuers</h3>
+<p>Supporters pledge a small amount to sponsor an animal's care. In a live deployment the payment provider (for example a hosted checkout from Stripe or Mollie) pays out to the rescuer's verified account; the platform adds no server of its own. Here the checkout is simulated.</p>
+</section>
+</main>
+
+<dialog id="dlg">
+<form method="dialog" id="pledge">
+<h3 style="margin-top:0">Sponsor care for <span id="dname"></span></h3>
+<p class="mut" style="margin-top:0"><b>Simulated checkout.</b> No payment is taken.</p>
+<label for="amt">Amount (EUR)</label>
+<select id="amt"><option>3</option><option selected>5</option><option>10</option><option>25</option></select>
+<div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+<p id="gmsg" class="mut" role="status"></p>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="primary" id="confirm" type="submit">Pledge (simulated)</button><button type="button" id="cancel">Cancel</button></div>
+</form>
+</dialog>
+
+<script>// Client-side scorer. Mirrors notebook/pawpledge.py raw_numeric() and score_row() exactly.
+var PawScore = (function () {
+  var CAT_FIELDS = ["Type", "Gender", "MaturitySize", "FurLength", "Vaccinated", "Dewormed", "Sterilized", "Health", "Breed1"];
+  function num(v, d) { var x = parseFloat(v); return isNaN(x) ? d : x; }
+  function words(s) { s = String(s || "").trim(); return s ? s.split(/\s+/).length : 0; }
+  function rawNumeric(row) {
+    var breed2 = Math.trunc(num(row.Breed2, 0)), breed1 = Math.trunc(num(row.Breed1, 0)), fee = num(row.Fee, 0);
+    return {
+      age_log: Math.log1p(Math.min(num(row.Age, 0), 120)),
+      qty_log: Math.log1p(Math.min(num(row.Quantity, 1) || 1, 10)),
+      fee_pos: fee > 0 ? 1 : 0,
+      fee_log: Math.log1p(Math.min(fee, 1000)),
+      video: Math.min(num(row.VideoAmt, 0), 3),
+      photo: Math.min(num(row.PhotoAmt, 0), 10),
+      words_log: Math.log1p(Math.min(words(row.Description), 300)),
+      mixed: (breed2 > 0 || breed1 === 307) ? 1 : 0
+    };
+  }
+  // returns {p, parts:[{name, value}]} where value is the logit contribution of that feature
+  function score(spec, row) {
+    var raw = rawNumeric(row), z = spec.intercept, i = 0, parts = [];
+    spec.numeric.forEach(function (k) {
+      var c = spec.coef[i] * (raw[k] - spec.mean[k]) / spec.std[k];
+      z += c; parts.push({ name: k, value: c }); i++;
+    });
+    CAT_FIELDS.forEach(function (f) {
+      var v = Math.trunc(num(row[f], 0));
+      spec.levels[f].forEach(function (l) {
+        var hit = v === l ? 1 : 0, c = spec.coef[i] * hit;
+        if (hit) { z += c; parts.push({ name: f + "=" + l, value: c }); }
+        i++;
+      });
+    });
+    if (spec.levels.Breed1.indexOf(Math.trunc(num(row.Breed1, 0))) < 0) {
+      z += spec.coef[i]; parts.push({ name: "Breed1=other", value: spec.coef[i] });
+    }
+    return { p: 1 / (1 + Math.exp(-z)), parts: parts };
+  }
+  return { score: score, rawNumeric: rawNumeric };
+})();
+if (typeof module !== "undefined") module.exports = PawScore;
+</script>
+<script>
+var MODEL = {"coef":[0.47285,0.16489,-0.03587,0.12407,0.00848,-0.014,-0.0894,0.13971,-0.23517,0.18998,0.06222,-0.16754,0.06014,0.16338,0.07372,-0.05382,-0.22847,0.27457,0.08828,-0.40804,-0.11807,0.08033,-0.00745,-0.04018,0.01133,-0.01634,-0.27531,0.14727,0.08286,-0.37889,-0.05695,0.39065,0.8635,0.25644,0.18965,0.10255,-0.02731,-0.51457,-0.52513,0.22469,-0.72907,-0.71028,0.54089,-0.35297,0.3609,-0.1288,0.37517,-0.23002,0.46738,-0.21191,0.4762,-0.43351,-0.03901],"intercept":-0.07126,"levels":{"Breed1":[307,266,265,299,264,292,285,141,205,179,218,109,254,103,243,20,213,189,283,247],"Dewormed":[1,2,3],"FurLength":[1,2,3],"Gender":[2,1,3],"Health":[1,2,3],"MaturitySize":[2,1,3,4],"Sterilized":[2,1,3],"Type":[1,2],"Vaccinated":[2,1,3]},"mean":{"age_log":1.784508802832701,"fee_log":0.6792208724486701,"fee_pos":0.15540585606616422,"mixed":0.5846728473287535,"photo":3.6326285599946644,"qty_log":0.8610530193203786,"video":0.053091442673247516,"words_log":3.68488462578885},"names":["age_log","qty_log","fee_pos","fee_log","video","photo","words_log","mixed","Type=1","Type=2","Gender=2","Gender=1","Gender=3","MaturitySize=2","MaturitySize=1","MaturitySize=3","MaturitySize=4","FurLength=1","FurLength=2","FurLength=3","Vaccinated=2","Vaccinated=1","Vaccinated=3","Dewormed=1","Dewormed=2","Dewormed=3","Sterilized=2","Sterilized=1","Sterilized=3","Health=1","Health=2","Health=3","Breed1=307","Breed1=266","Breed1=265","Breed1=299","Breed1=264","Breed1=292","Breed1=285","Breed1=141","Breed1=205","Breed1=179","Breed1=218","Breed1=109","Breed1=254","Breed1=103","Breed1=243","Breed1=20","Breed1=213","Breed1=189","Breed1=283","Breed1=247","Breed1=other"],"numeric":["age_log","qty_log","fee_pos","fee_log","video","photo","words_log","mixed"],"photo_tips":[{"effect":-3.63,"flag":"Blur"},{"effect":-2.39,"flag":"Eyes"},{"effect":2.35,"flag":"Face"},{"effect":1.21,"flag":"Group"},{"effect":1.19,"flag":"Accessory"},{"effect":-1.09,"flag":"Subject Focus"},{"effect":-0.69,"flag":"Info"},{"effect":0.46,"flag":"Near"},{"effect":0.38,"flag":"Collage"},{"effect":0.36,"flag":"Human"},{"effect":-0.28,"flag":"Action"},{"effect":-0.06,"flag":"Occlusion"}],"std":{"age_log":1.0185951793347572,"fee_log":1.6535946226497713,"fee_pos":0.3622911480653304,"mixed":0.4927783567946606,"photo":2.5330539228854567,"qty_log":0.35057752412862153,"video":0.29758574255179665,"words_log":1.0340656465967908},"synthetic":false,"target":"AdoptionSpeed>=3","top_breeds":20,"version":1};
+var RESULTS = {"base_rate":0.4972987394117255,"cost":{"egress_cost_eur_at_0_08_per_gb_if_not_free":0.0194,"egress_gb_per_1000_users_month":0.2426,"model_json_kb":2.4,"note":"Static hosting free tiers (e.g. GitHub Pages, Cloudflare Pages) cover this traffic; the egress line shows the cost even without a free tier.","python_score_microseconds_per_profile":26.1,"server_cpu_cost_eur":0.0,"static_hosting_eur":0.0},"scenario":{"assumptions":{"avg_gift_eur":"triangular(4, 9, 22)","monthly_conversion":"triangular(0.4%, 1.2%, 3.0%)"},"funds_per_1000_users_eur_p10_p50_p90":[79.6,161.3,302.6],"label":"SIMULATION, not measured donations","of_which_directed_to_long_waiting_animals_model_spotlight":[60.1,121.7,228.3],"of_which_directed_to_long_waiting_animals_random_spotlight":[39.6,80.2,150.5]},"synthetic":false,"n":14993,"results":{"auc":{"age_only":0.6037,"hgb":0.6849,"logreg":0.6708,"prior":0.4867},"brier":{"age_only":0.2436,"hgb":0.224,"logreg":0.2281,"prior":0.2501},"lift@20%":{"age_only":1.1999,"hgb":1.4957,"logreg":1.4669,"prior":0.9592},"pr_auc":{"age_only":0.5704,"hgb":0.6776,"logreg":0.6633,"prior":0.4886},"precision@20%":{"age_only":0.5967,"hgb":0.7438,"logreg":0.7295,"prior":0.477}},"ci_logreg_vs_age":[0.054130213076042016,0.06679731294375352,0.08091520329136674],"spotlight":{"age_only":0.5871000000000001,"hgb":0.77795,"logreg":0.7544500000000001,"random":0.49865000000000004}};
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var LABEL = {age_log: "Age", qty_log: "Group size", fee_pos: "Has adoption fee", fee_log: "Fee size", video: "Videos", photo: "Photos", words_log: "Description length", mixed: "Mixed breed"};
+  var CATNAME = {Type: "Species", Gender: "Gender", MaturitySize: "Size", FurLength: "Fur", Vaccinated: "Vaccination", Dewormed: "Deworming", Sterilized: "Sterilisation", Health: "Health", Breed1: "Breed"};
+  function nice(n) { if (LABEL[n]) return LABEL[n]; var f = n.split("=")[0]; return CATNAME[f] || n; }
+
+  // tabs
+  var tabs = document.querySelectorAll("nav button");
+  tabs.forEach(function (b) { b.addEventListener("click", function () {
+    tabs.forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+    ["check", "queue", "cost"].forEach(function (t) { $(t).hidden = t !== b.dataset.tab; });
+  }); });
+
+  function readForm() {
+    var r = {}; ["Type","Age","Gender","MaturitySize","FurLength","Health","Vaccinated","Dewormed","Sterilized","PhotoAmt","VideoAmt","Fee","Description"].forEach(function (k) { r[k] = $(k).value; });
+    r.Breed1 = 0; r.Breed2 = 0; r.Quantity = 1; return r;
+  }
+  function band(p) { return p >= 0.45 ? "High: spotlight candidate" : p >= 0.28 ? "Medium" : "Lower"; }
+  function explain(parts) {
+    var up = parts.filter(function (x) { return x.value > 0.05; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 3);
+    var dn = parts.filter(function (x) { return x.value < -0.05; }).sort(function (a, b) { return a.value - b.value; }).slice(0, 3);
+    var li = function (a, s) { return a.map(function (x) { return "<li>" + nice(x.name) + " " + s + "</li>"; }).join(""); };
+    return "<ul class='parts'>" + li(up, "raises the estimate") + li(dn, "lowers the estimate") + "</ul>";
+  }
+  $("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var row = readForm(), age = parseFloat(row.Age);
+    if (isNaN(age) || age < 0) { alert("Enter the age in months."); return; }
+    var s = PawScore.score(MODEL, row), pct = Math.round(s.p * 100);
+    var base = RESULTS && RESULTS.base_rate ? Math.round(RESULTS.base_rate * 100) : null;
+    $("out").hidden = false;
+    $("out").innerHTML = "<div class='big'>" + pct + "%</div><div>estimated chance of waiting 31+ days. <b>" + band(s.p) + "</b></div><div class='bar'><i style='width:" + pct + "%'></i></div>" +
+      (base !== null ? "<small>Average in the training data: " + base + "%.</small>" : "") + explain(s.parts) +
+      "<small>Statistical association from historical listings, not a diagnosis of any individual animal.</small>";
+  });
+
+  // demo pool (synthetic, seeded)
+  var seed = 11;
+  function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+  function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+  var NAMES = ["Misty","Bruno","Luna","Pip","Tango","Olive","Max","Nala","Rocky","Suki","Coco","Biscuit","Mochi","Ziggy","Daisy","Otis","Pepper","Juno","Milo","Poppy","Kiwi","Scout","Hazel","Rex"];
+  function makePool() {
+    var pool = [];
+    for (var i = 0; i < 24; i++) {
+      pool.push({Name: NAMES[i], Type: pick([1, 2]), Age: Math.floor(rnd() * rnd() * 60), Gender: pick([1, 2]), MaturitySize: pick([1, 2, 2, 3]), FurLength: pick([1, 1, 2, 3]),
+        Health: pick([1, 1, 1, 2, 3]), Vaccinated: pick([1, 1, 2, 3]), Dewormed: pick([1, 1, 2]), Sterilized: pick([1, 2, 3]), PhotoAmt: Math.floor(rnd() * 6),
+        VideoAmt: pick([0, 0, 0, 1]), Fee: pick([0, 0, 0, 50]), Breed1: 0, Breed2: 0, Quantity: 1, Description: new Array(Math.floor(rnd() * 70)).join("word ")});
+    }
+    return pool;
+  }
+  var pool = makePool(), ledgerN = 0, ledgerSum = 0, current = null, openedAt = 0, lastPledge = 0;
+  function renderPets() {
+    var k = parseInt($("slots").value, 10);
+    var scored = pool.map(function (p) { return {p: p, s: PawScore.score(MODEL, p)}; }).sort(function (a, b) { return b.s.p - a.s.p; });
+    $("pets").innerHTML = scored.map(function (x, i) {
+      var hot = i < k, pct = Math.round(x.s.p * 100), sp = x.p.Type === 1 ? "Dog" : "Cat";
+      return "<div class='pet" + (hot ? " spot" : "") + "'><span class='badge" + (hot ? " hot" : "") + "'>" + (hot ? "Spotlight" : "Listed") + "</span> <small>synthetic</small>" +
+        "<h4 style='margin:6px 0 0'>" + x.p.Name + "</h4><small>" + sp + ", " + x.p.Age + " months</small><div class='bar'><i style='width:" + pct + "%'></i></div><small>" + pct + "% chance of waiting 31+ days</small>" +
+        (hot ? "<div style='margin-top:8px'><button class='primary' data-name='" + x.p.Name + "'>Sponsor care</button></div>" : "") + "</div>";
+    }).join("");
+    document.querySelectorAll("#pets button[data-name]").forEach(function (b) { b.addEventListener("click", function () {
+      current = b.dataset.name; $("dname").textContent = current; $("gmsg").textContent = ""; $("website").value = ""; openedAt = Date.now(); $("dlg").showModal(); }); });
+  }
+  $("slots").addEventListener("change", renderPets);
+  $("reshuffle").addEventListener("click", function () { pool = makePool(); renderPets(); });
+  $("cancel").addEventListener("click", function () { $("dlg").close(); });
+  $("pledge").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var dwell = (Date.now() - openedAt) / 1000, now = Date.now();
+    // abuse guard: honeypot, minimum dwell, per-session rate limit
+    if ($("website").value) { $("gmsg").textContent = "Blocked (automated form fill)."; return; }
+    if (dwell < 3) { $("gmsg").textContent = "Please review the pledge for a few seconds first."; return; }
+    if (now - lastPledge < 60000) { $("gmsg").textContent = "One pledge per minute per session."; return; }
+    lastPledge = now; ledgerN++; ledgerSum += parseInt($("amt").value, 10);
+    $("ledger").textContent = ledgerN; $("ledgerSum").textContent = ledgerSum; $("dlg").close();
+  });
+
+  // cost tab
+  var rows = [["Server needed", "None (static files)"], ["Model size", RESULTS && RESULTS.cost ? RESULTS.cost.model_json_kb + " KB" : "n/a"],
+    ["Inference", "In the visitor's browser, microseconds per profile"], ["Server CPU cost", "EUR 0"], ["Static hosting", "EUR 0 on free tiers"]];
+  if (RESULTS && RESULTS.cost) rows.push(["Data transfer per 1,000 users per month", RESULTS.cost.egress_gb_per_1000_users_month + " GB (EUR " + RESULTS.cost.egress_cost_eur_at_0_08_per_gb_if_not_free + " even without a free tier)"]);
+  if (RESULTS && RESULTS.scenario) rows.push(["Simulated funds per 1,000 users per month (p10 / median / p90)", "EUR " + RESULTS.scenario.funds_per_1000_users_eur_p10_p50_p90.join(" / ") + " (SIMULATION)"]);
+  if (RESULTS && RESULTS.results && !RESULTS.synthetic) {
+    var A = RESULTS.results.auc, f3 = function (x) { return x.toFixed(3); };
+    rows.push(["MEASURED on real PetFinder data (n=" + RESULTS.n + ", 5-fold CV grouped by rescuer): AUC", "this model " + f3(A.logreg) + ", age-only rule " + f3(A.age_only) + ", always-guess-the-average " + f3(A.prior) + ", gradient boosting (heavier) " + f3(A.hgb)]);
+    rows.push(["Gain over the age-only rule (AUC, 95% CI by rescuer bootstrap)", "+" + f3(RESULTS.ci_logreg_vs_age[1]) + " [" + f3(RESULTS.ci_logreg_vs_age[0]) + ", " + f3(RESULTS.ci_logreg_vs_age[2]) + "]"]);
+    rows.push(["Spotlight test: share of 5 slots filled with slow-to-adopt animals (pool of 40, held-out)", "this model " + f3(RESULTS.spotlight.logreg) + ", age-only " + f3(RESULTS.spotlight.age_only) + ", random " + f3(RESULTS.spotlight.random)]);
+  }
+  $("costTable").innerHTML = rows.map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("");
+  renderPets();
+})();
+</script>
+</body>
+</html>

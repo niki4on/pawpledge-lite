@@ -1,0 +1,87 @@
+{
+ "base_rate": 0.4972987394117255,
+ "bot_block": 0.979,
+ "ci_hgb_vs_logreg": [
+  0.008155599514706952,
+  0.014025563314548462,
+  0.019113219832163866
+ ],
+ "ci_logreg_vs_age": [
+  0.054130213076042016,
+  0.06679731294375352,
+  0.08091520329136674
+ ],
+ "cost": {
+  "egress_cost_eur_at_0_08_per_gb_if_not_free": 0.0194,
+  "egress_gb_per_1000_users_month": 0.2426,
+  "model_json_kb": 2.4,
+  "note": "Static hosting free tiers (e.g. GitHub Pages, Cloudflare Pages) cover this traffic; the egress line shows the cost even without a free tier.",
+  "python_score_microseconds_per_profile": 26.1,
+  "server_cpu_cost_eur": 0.0,
+  "static_hosting_eur": 0.0
+ },
+ "human_block": 0.00225,
+ "n": 14993,
+ "paw_r2": 0.0006358529695779103,
+ "results": {
+  "auc": {
+   "age_only": 0.6037,
+   "hgb": 0.6849,
+   "logreg": 0.6708,
+   "prior": 0.4867
+  },
+  "brier": {
+   "age_only": 0.2436,
+   "hgb": 0.224,
+   "logreg": 0.2281,
+   "prior": 0.2501
+  },
+  "lift@20%": {
+   "age_only": 1.1999,
+   "hgb": 1.4957,
+   "logreg": 1.4669,
+   "prior": 0.9592
+  },
+  "pr_auc": {
+   "age_only": 0.5704,
+   "hgb": 0.6776,
+   "logreg": 0.6633,
+   "prior": 0.4886
+  },
+  "precision@20%": {
+   "age_only": 0.5967,
+   "hgb": 0.7438,
+   "logreg": 0.7295,
+   "prior": 0.477
+  }
+ },
+ "scenario": {
+  "assumptions": {
+   "avg_gift_eur": "triangular(4, 9, 22)",
+   "monthly_conversion": "triangular(0.4%, 1.2%, 3.0%)"
+  },
+  "funds_per_1000_users_eur_p10_p50_p90": [
+   79.6,
+   161.3,
+   302.6
+  ],
+  "label": "SIMULATION, not measured donations",
+  "of_which_directed_to_long_waiting_animals_model_spotlight": [
+   60.1,
+   121.7,
+   228.3
+  ],
+  "of_which_directed_to_long_waiting_animals_random_spotlight": [
+   39.6,
+   80.2,
+   150.5
+  ]
+ },
+ "spotlight": {
+  "age_only": 0.5871000000000001,
+  "hgb": 0.77795,
+  "logreg": 0.7544500000000001,
+  "random": 0.49865000000000004
+ },
+ "synthetic": false
+}

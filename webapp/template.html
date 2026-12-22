@@ -182,6 +182,12 @@ var RESULTS = /*RESULTS_JSON*/null;
     ["Inference", "In the visitor's browser, microseconds per profile"], ["Server CPU cost", "EUR 0"], ["Static hosting", "EUR 0 on free tiers"]];
   if (RESULTS && RESULTS.cost) rows.push(["Data transfer per 1,000 users per month", RESULTS.cost.egress_gb_per_1000_users_month + " GB (EUR " + RESULTS.cost.egress_cost_eur_at_0_08_per_gb_if_not_free + " even without a free tier)"]);
   if (RESULTS && RESULTS.scenario) rows.push(["Simulated funds per 1,000 users per month (p10 / median / p90)", "EUR " + RESULTS.scenario.funds_per_1000_users_eur_p10_p50_p90.join(" / ") + " (SIMULATION)"]);
+  if (RESULTS && RESULTS.results && !RESULTS.synthetic) {
+    var A = RESULTS.results.auc, f3 = function (x) { return x.toFixed(3); };
+    rows.push(["MEASURED on real PetFinder data (n=" + RESULTS.n + ", 5-fold CV grouped by rescuer): AUC", "this model " + f3(A.logreg) + ", age-only rule " + f3(A.age_only) + ", always-guess-the-average " + f3(A.prior) + ", gradient boosting (heavier) " + f3(A.hgb)]);
+    rows.push(["Gain over the age-only rule (AUC, 95% CI by rescuer bootstrap)", "+" + f3(RESULTS.ci_logreg_vs_age[1]) + " [" + f3(RESULTS.ci_logreg_vs_age[0]) + ", " + f3(RESULTS.ci_logreg_vs_age[2]) + "]"]);
+    rows.push(["Spotlight test: share of 5 slots filled with slow-to-adopt animals (pool of 40, held-out)", "this model " + f3(RESULTS.spotlight.logreg) + ", age-only " + f3(RESULTS.spotlight.age_only) + ", random " + f3(RESULTS.spotlight.random)]);
+  }
   $("costTable").innerHTML = rows.map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("");
   renderPets();
 })();
