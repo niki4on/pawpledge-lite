@@ -5,29 +5,40 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PawPledge Lite: spotlight the animals that wait longest</title>
 <style>
-:root{--ink:#1d2433;--mut:#5b6577;--bg:#f6f3ee;--card:#fff;--acc:#d9622b;--acc2:#2b7a6b;--line:#e3ddd2}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
-header{padding:20px 16px;background:var(--ink);color:#fff}header h1{margin:0;font-size:1.3rem}header p{margin:4px 0 0;color:#cdd3df;font-size:.92rem}
-.sim{background:#fff3cd;border-bottom:1px solid #ecd58a;padding:8px 16px;font-size:.88rem}
-nav{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}nav button{border:1px solid var(--line);background:#ece6db;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit}
-nav button[aria-selected=true]{background:var(--card);border-bottom-color:var(--card);font-weight:600}
-main{max-width:980px;margin:0 auto;padding:0 16px 40px}section{background:var(--card);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:18px;margin-top:-1px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:2px}
-input,select,textarea{width:100%;padding:8px;border:1px solid #cfc8bb;border-radius:6px;font:inherit;background:#fff}textarea{min-height:70px}
-button.primary{background:var(--acc);color:#fff;border:0;padding:10px 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}button.primary:disabled{opacity:.5}
-.result{margin-top:16px;padding:14px;border-radius:10px;background:#f2f7f5;border:1px solid #cfe3dd}.big{font-size:2rem;font-weight:700}
-.bar{height:10px;border-radius:5px;background:#e8e2d6;overflow:hidden;margin:6px 0}.bar>i{display:block;height:100%;background:var(--acc)}
-.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
-.pet{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}.pet.spot{border:2px solid var(--acc);background:#fff8f3}
-.badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:#eee;color:var(--mut)}.badge.hot{background:var(--acc);color:#fff}
-dialog{border:0;border-radius:12px;max-width:420px;width:92%;padding:20px}dialog::backdrop{background:#0006}
+:root{--ink:#1f2937;--mut:#667085;--bg:#fbf7f1;--card:#fff;--acc:#e0622a;--acc2:#1f8a70;--line:#eadfce;--soft:#fff1e6}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 "Inter",system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+.hero{background:linear-gradient(135deg,#1f2937 0%,#3a2f4a 55%,#b4491f 130%);color:#fff;padding:34px 16px 70px}
+.wrap{max-width:980px;margin:0 auto}.brand{display:flex;align-items:center;gap:12px}.brand svg{width:42px;height:42px;flex:none}
+.hero h1{margin:0;font-size:1.9rem;letter-spacing:-.02em}.hero p.lead{margin:14px 0 0;font-size:1.12rem;color:#f1e9e2;max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;max-width:980px;margin:-48px auto 0;padding:0 16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px #1f293712}
+.stat b{display:block;font-size:1.7rem;letter-spacing:-.02em;color:var(--acc)}.stat span{font-size:.86rem;color:var(--mut)}
+.sim{max-width:980px;margin:16px auto 0;background:#fff7e0;border:1px solid #f0dc9a;border-radius:12px;padding:9px 14px;font-size:.86rem}
+nav{display:flex;gap:8px;max-width:980px;margin:18px auto 0;padding:0 16px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:#fff;padding:9px 16px;border-radius:99px;cursor:pointer;font:inherit;color:var(--mut)}
+nav button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:12px 16px 48px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 6px 18px #1f293710}
+section h2{margin:0 0 4px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}label{display:block;font-size:.82rem;color:var(--mut);margin-bottom:3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d9cfbe;border-radius:10px;font:inherit;background:#fff}input:focus,select:focus,textarea:focus{outline:2px solid #e0622a55;border-color:var(--acc)}textarea{min-height:70px}
+button.primary{background:var(--acc);color:#fff;border:0;padding:11px 20px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 4px 10px #e0622a40}button.primary:disabled{opacity:.5}
+.result{margin-top:18px;padding:18px;border-radius:16px;background:linear-gradient(180deg,#f1faf7,#fff);border:1px solid #cfe6de}.big{font-size:2.6rem;font-weight:800;letter-spacing:-.03em;color:var(--acc2)}
+.bar{height:12px;border-radius:6px;background:#efe7d9;overflow:hidden;margin:8px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#f0a35e,var(--acc));border-radius:6px}
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.pet{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}.pet.spot{border:2px solid var(--acc);background:var(--soft);box-shadow:0 6px 16px #e0622a22}
+.badge{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:99px;background:#f0ece4;color:var(--mut)}.badge.hot{background:var(--acc);color:#fff}
+dialog{border:0;border-radius:18px;max-width:420px;width:92%;padding:22px}dialog::backdrop{background:#0006}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
-small,.mut{color:var(--mut)}ul.parts{margin:8px 0 0;padding-left:18px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}th{width:46%;color:var(--mut);font-weight:600}
+small,.mut{color:var(--mut)}ul.parts{margin:10px 0 0;padding-left:18px}
+footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:.84rem}footer a{color:var(--acc)}
 </style>
 </head>
 <body>
-<header><h1>PawPledge Lite</h1><p>Point scarce fundraising attention at the animals most likely to wait longest. Runs fully in your browser: no server, no tracking.</p></header>
+<div class="hero"><div class="wrap"><div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#e0622a"/><g fill="#fff"><ellipse cx="20" cy="26" rx="5" ry="7"/><ellipse cx="32" cy="20" rx="5" ry="7"/><ellipse cx="44" cy="26" rx="5" ry="7"/><path d="M32 33c-8 0-14 8-14 13 0 4 4 5 8 4 4-1 8-1 12 0 4 1 8 0 8-4 0-5-6-13-14-13z"/></g></svg><h1>PawPledge Lite</h1></div>
+<p class="lead">A rescuer has room to feature a few animals. We point that attention at the ones most likely to wait longest, with a 2.4 KB model that runs in your browser. No server, no tracking, no cost.</p></div></div>
+<div class="stats" id="stats"></div>
 <div class="sim"><b>Simulation notice.</b> Demo animals are synthetic. Pledges here are simulated: no payment is taken and nothing is sent anywhere. The probability comes from a model trained on PetFinder.my historical adoption data (see the notebook).</div>
 <nav role="tablist">
 <button role="tab" aria-selected="true" data-tab="check">Check an animal</button>
@@ -82,6 +93,7 @@ small,.mut{color:var(--mut)}ul.parts{margin:8px 0 0;padding-left:18px}
 <p>Supporters pledge a small amount to sponsor an animal's care. In a live deployment the payment provider (for example a hosted checkout from Stripe or Mollie) pays out to the rescuer's verified account; the platform adds no server of its own. Here the checkout is simulated.</p>
 </section>
 </main>
+<footer>Code and data notes: <a href="https://github.com/niki4on/pawpledge-lite">github.com/niki4on/pawpledge-lite</a>. Built for the Kaggle PetFinder.my AI Fur Good hackathon.</footer>
 
 <dialog id="dlg">
 <form method="dialog" id="pledge">
@@ -177,6 +189,13 @@ var RESULTS = /*RESULTS_JSON*/null;
     $("ledger").textContent = ledgerN; $("ledgerSum").textContent = ledgerSum; $("dlg").close();
   });
 
+  var st = [];
+  if (RESULTS && RESULTS.results && !RESULTS.synthetic) {
+    st.push([RESULTS.results.auc.logreg.toFixed(3), "AUC on real data, vs " + RESULTS.results.auc.age_only.toFixed(3) + " for the age-only rule"]);
+    st.push([Math.round(RESULTS.spotlight.logreg * 100) + "%", "of spotlight slots go to animals that really waited (random: " + Math.round(RESULTS.spotlight.random * 100) + "%)"]);
+  }
+  st.push(["EUR 0", "hosting, server and API cost"]); st.push([RESULTS && RESULTS.cost ? RESULTS.cost.model_json_kb + " KB" : "2 KB", "model file, scored in your browser"]);
+  $("stats").innerHTML = st.map(function (x) { return "<div class='stat'><b>" + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("");
   // cost tab
   var rows = [["Server needed", "None (static files)"], ["Model size", RESULTS && RESULTS.cost ? RESULTS.cost.model_json_kb + " KB" : "n/a"],
     ["Inference", "In the visitor's browser, microseconds per profile"], ["Server CPU cost", "EUR 0"], ["Static hosting", "EUR 0 on free tiers"]];
