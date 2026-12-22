@@ -29,4 +29,6 @@ The gain over the age-only rule is +0.067 AUC, 95% CI [0.054, 0.081], from a boo
 
 **Limitations.** Adoption delay is a proxy for need, not proof that attention raises giving. The model reflects Malaysian listings from the training period. The fee field is in local currency. The lowest-risk decile is slightly under-predicted (0.24 predicted, 0.29 observed). Data use follows the competition rules: non-commercial, competition data is not redistributed (the repository holds only the fitted model, aggregate results and synthetic test profiles).
 
+**Video.** VIDEO_URL (94 seconds, captions only).
+
 **Reproduce.** Public Kaggle Notebook: NOTEBOOK_URL. Repository: https://github.com/niki4on/pawpledge-lite (MIT code, CC BY 4.0 docs).
