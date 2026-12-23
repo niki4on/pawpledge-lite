@@ -31,4 +31,4 @@ The gain over the age-only rule is +0.067 AUC, 95% CI [0.054, 0.081], from a boo
 
 **Video.** https://youtu.be/_aT9deDxRz0 (94 seconds, captions only).
 
-**Reproduce.** Public Kaggle Notebook: NOTEBOOK_URL. Repository: https://github.com/niki4on/pawpledge-lite (MIT code, CC BY 4.0 docs).
+**Reproduce.** Public Kaggle Notebook: https://www.kaggle.com/code/mykytaalkhanov/notebook5abb8d1fd4. Repository: https://github.com/niki4on/pawpledge-lite (MIT code, CC BY 4.0 docs).
