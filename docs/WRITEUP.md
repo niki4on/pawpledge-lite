@@ -2,7 +2,7 @@
 
 **Problem.** A rescuer's fundraising page has room for a few featured animals. Rescuers have no time and no budget for paid AI. Which animals should get the slots?
 
-**System.** A static web app (live link: https://niki4on.github.io/pawpledge-lite/, code: https://github.com/niki4on/pawpledge-lite). A rescuer enters an animal's profile. A logistic regression trained on PetFinder.my's Adoption Prediction data returns the chance the animal is still waiting after 30 days. The top animals fill the spotlight slots, each with a "Sponsor care" pledge button. Scoring is a dot product in the visitor's browser: no server, no API, no tracking. The model file is 2.4 KB.
+**System.** A static web app (live link: https://niki4on.github.io/pawpledge-lite/, code: https://github.com/niki4on/pawpledge-lite). A rescuer enters an animal's profile, can add it to their own pool (with a name) and see it ranked next to the demo animals; nothing leaves the browser. A logistic regression trained on PetFinder.my's Adoption Prediction data returns the chance the animal is still waiting after 30 days. The top animals fill the spotlight slots, each with a "Sponsor care" pledge button. Scoring is a dot product in the visitor's browser: no server, no API, no tracking. The model file is 2.4 KB.
 
 **Who pays and how money reaches rescuers.** Supporters pledge small amounts (EUR 3 to 25). In production a hosted checkout from a payment provider would pay out directly to the rescuer's verified account, and PetFinder.my would only embed the page. Simulated in this project: the checkout, every donation amount and every conversion rate. No payment is taken.
 
@@ -17,6 +17,8 @@
 
 The gain over the age-only rule is +0.067 AUC, 95% CI [0.054, 0.081], from a bootstrap over rescuers. Gradient boosting adds only +0.014 [0.008, 0.019], which is why the simple model ships. AUC 0.67 is a modest signal, not a strong predictor: the model helps rank, it does not decide.
 
+**Where the model is weak (measured, out-of-fold, by segment).** AUC inside segments stays between 0.61 and 0.70, and the 95% intervals (bootstrap over rescuers) never reach 0.75. Weakest: animals aged 0-2 months (AUC 0.614 [0.586, 0.641], n=5,986) and animals not yet sterilised (0.632 [0.606, 0.653], n=10,077). Strongest: animals aged 36+ months (0.704 [0.675, 0.732], n=1,375). Calibration gaps (observed share waiting vs mean predicted): 0 photos 0.724 vs 0.505 (n=341, under-predicted), 3-11 months 0.541 vs 0.492 (under), 36+ months 0.572 vs 0.635 (over), 0-2 months 0.389 vs 0.423 (over). Cats 0.652 and dogs 0.680 are close. Treat the score as a ranking aid, and treat animals with no photo with extra care. Segment table: results/error_analysis.json.
+
 **Spotlight test (held-out predictions).** Pool of 40 animals, 5 slots. Share of the 5 slots that go to animals that really waited: random 0.50, age-only 0.59, this model 0.75.
 
 **Photo tips: negative result.** A ridge model on Pawpularity photo flags explains almost nothing on held-out data (R2 = 0.0006). The app shows no photo advice.
@@ -25,7 +27,7 @@ The gain over the age-only rule is +0.067 AUC, 95% CI [0.054, 0.081], from a boo
 
 **Cost per 1,000 active users per month.** Hosting EUR 0 on a free static tier. Server CPU EUR 0. Data transfer about 0.24 GB, EUR 0.02 even with no free tier. Scoring takes about 26 microseconds per profile in Python.
 
-**Simulated funds (scenario, not a result).** Assumptions: monthly conversion triangular 0.4% / 1.2% / 3.0%, average gift triangular EUR 4 / 9 / 22. Per 1,000 users: EUR 80 / 161 / 303 (p10 / median / p90). Of that, EUR 122 median goes to long-waiting animals with the model spotlight versus EUR 80 with a random spotlight. These are simulation outputs: the competition data has no donation information.
+**Simulated funds (scenario, not a result).** Assumptions: monthly conversion triangular 0.4% / 1.2% / 3.0%, average gift triangular EUR 4 / 9 / 22. Per 1,000 users: EUR 80 / 161 / 303 (p10 / median / p90). Of that, EUR 122 median goes to long-waiting animals with the model spotlight versus EUR 80 with a random spotlight. Sensitivity: funds per 1,000 users equal conversion x gift x 1,000. At the lowest assumed corner (0.4%, EUR 4) that is EUR 16, at the highest (3.0%, EUR 22) EUR 660. Even the lowest corner is far above the EUR 0.02 transfer cost, so margin does not depend on the assumptions; the absolute funds do, and they are not evidence. These are simulation outputs: the competition data has no donation information.
 
 **Limitations.** Adoption delay is a proxy for need, not proof that attention raises giving. The model reflects Malaysian listings from the training period. The fee field is in local currency. The lowest-risk decile is slightly under-predicted (0.24 predicted, 0.29 observed). Data use follows the competition rules: non-commercial, competition data is not redistributed (the repository holds only the fitted model, aggregate results and synthetic test profiles).
 

@@ -14,7 +14,7 @@ Near-zero-cost fundraising spotlight for animal rescuers. Cheap logistic regress
 | Logistic regression (shipped, 2.4 KB) | 0.671 | 0.730 |
 | Gradient boosting (reference) | 0.685 | 0.744 |
 
-Gain of the shipped model over age only: +0.067 AUC, 95% CI [0.054, 0.081]. AUC 0.67 is a modest signal: it ranks animals, it does not decide. Donation amounts and conversion rates in the app are labelled simulations; no payment is taken. Full text: `docs/WRITEUP.md`.
+Gain of the shipped model over age only: +0.067 AUC, 95% CI [0.054, 0.081]. AUC 0.67 is a modest signal: it ranks animals, it does not decide. Donation amounts and conversion rates in the app are labelled simulations; no payment is taken. Segment errors (AUC and calibration by species, age, health, sterilised, fee, photos, gender, with rescuer-cluster bootstrap CIs): `results/error_analysis.json`, produced by `experiments/error_analysis.py` on the real data. Full text: `docs/WRITEUP.md`.
 
 ## Check it in 30 seconds (no data needed)
 ```
