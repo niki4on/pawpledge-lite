@@ -161,7 +161,7 @@ var RESULTS = /*RESULTS_JSON*/null;
     $("out").hidden = false;
     $("out").innerHTML = "<div class='big'>" + pct + "%</div><div>estimated chance of waiting 31+ days. <b>" + band(s.p) + "</b></div><div class='bar'><i style='width:" + pct + "%'></i></div>" +
       (base !== null ? "<small>Average in the training data: " + base + "%.</small>" : "") + explain(s.parts) +
-      (Number(row.PhotoAmt) === 0 ? "<small><b>No photo:</b> in the 341 animals with no photo (out-of-fold test), 72% waited 31+ days but the model predicted 51% on average. Treat this estimate as too low.</small>" : "") +
+      (Number(row.PhotoAmt) === 0 ? "<small><b>No photo:</b> in the 341 animals with no photo (out-of-fold test), 72% waited 31+ days but the model predicted 51% on average. Treat this estimate as too low. </small>" : "") +
       "<small>Statistical association from historical listings, not a diagnosis of any individual animal.</small>" +
       "<div style='margin-top:12px'><button type='button' class='primary' id='addMine'>Add to my spotlight pool</button> <span id='addMsg' class='mut' role='status'></span></div>";
     $("addMine").addEventListener("click", function () {
