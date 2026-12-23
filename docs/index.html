@@ -49,7 +49,8 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-s
 <section id="check">
 <h2 style="margin-top:0">How long might this animal wait?</h2>
 <p class="mut">Fill in what you already know about the animal. The score is the model's estimated chance that it will still be waiting 31 days or more after listing.</p>
-<form id="f" class="grid">
+<form id="f" class="grid" novalidate>
+<div><label for="Name">Name (optional)</label><input id="Name" type="text" maxlength="30" placeholder="e.g. Biscuit"></div>
 <div><label for="Type">Species</label><select id="Type"><option value="1">Dog</option><option value="2">Cat</option></select></div>
 <div><label for="Age">Age (months)</label><input id="Age" type="number" min="0" max="240" value="6"></div>
 <div><label for="Gender">Gender</label><select id="Gender"><option value="1">Male</option><option value="2">Female</option><option value="3">Mixed / group</option></select></div>
@@ -63,7 +64,7 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-s
 <div><label for="VideoAmt">Videos</label><input id="VideoAmt" type="number" min="0" max="5" value="0"></div>
 <div><label for="Fee">Adoption fee</label><input id="Fee" type="number" min="0" max="5000" value="0"></div>
 <div style="grid-column:1/-1"><label for="Description">Description</label><textarea id="Description" placeholder="A few sentences about the animal"></textarea></div>
-<div style="grid-column:1/-1"><button class="primary" type="submit">Check</button></div>
+<div style="grid-column:1/-1"><button class="primary" type="submit">Check</button> <span id="ferr" class="mut" role="alert" style="color:#b42318"></span></div>
 </form>
 <div id="out" class="result" hidden aria-live="polite"></div>
 </section>
@@ -74,8 +75,11 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-s
 <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
 <div><label for="slots">Spotlight slots</label><select id="slots"><option>3</option><option selected>5</option><option>8</option></select></div>
 <div><button class="primary" id="reshuffle" type="button">New demo pool</button></div>
+<div><label for="mode">Pool</label><select id="mode"><option value="all">My animals + demo animals</option><option value="mine">Only my animals</option></select></div>
+<div><button id="clearMine" type="button">Remove my animals</button></div>
 <div style="margin-left:auto" class="mut">Simulated pledges this session: <b id="ledger">0</b> (EUR <b id="ledgerSum">0</b>)</div>
 </div>
+<p id="mineNote" class="mut" style="margin-bottom:0"></p>
 <div id="pets" class="pets"></div>
 </section>
 
@@ -166,6 +170,16 @@ var RESULTS = {"base_rate":0.4972987394117255,"cost":{"egress_cost_eur_at_0_08_p
     ["check", "queue", "cost"].forEach(function (t) { $(t).hidden = t !== b.dataset.tab; });
   }); });
 
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
+  var LIMITS = {Age: [0, 240, "Age in months"], PhotoAmt: [0, 30, "Photos"], VideoAmt: [0, 5, "Videos"], Fee: [0, 5000, "Adoption fee"]};
+  function validate() {
+    for (var k in LIMITS) {
+      var v = $(k).value.trim(), n = Number(v), L = LIMITS[k];
+      if (v === "" || isNaN(n) || n < L[0] || n > L[1]) return L[2] + " must be a number from " + L[0] + " to " + L[1] + ".";
+    }
+    return "";
+  }
+  var mine = [];
   function readForm() {
     var r = {}; ["Type","Age","Gender","MaturitySize","FurLength","Health","Vaccinated","Dewormed","Sterilized","PhotoAmt","VideoAmt","Fee","Description"].forEach(function (k) { r[k] = $(k).value; });
     r.Breed1 = 0; r.Breed2 = 0; r.Quantity = 1; return r;
@@ -179,15 +193,25 @@ var RESULTS = {"base_rate":0.4972987394117255,"cost":{"egress_cost_eur_at_0_08_p
   }
   $("f").addEventListener("submit", function (e) {
     e.preventDefault();
-    var row = readForm(), age = parseFloat(row.Age);
-    if (isNaN(age) || age < 0) { alert("Enter the age in months."); return; }
+    var msg = validate(); $("ferr").textContent = msg;
+    if (msg) { $("out").hidden = true; return; }
+    var row = readForm();
     var s = PawScore.score(MODEL, row), pct = Math.round(s.p * 100);
+    lastChecked = row;
     var base = RESULTS && RESULTS.base_rate ? Math.round(RESULTS.base_rate * 100) : null;
     $("out").hidden = false;
     $("out").innerHTML = "<div class='big'>" + pct + "%</div><div>estimated chance of waiting 31+ days. <b>" + band(s.p) + "</b></div><div class='bar'><i style='width:" + pct + "%'></i></div>" +
       (base !== null ? "<small>Average in the training data: " + base + "%.</small>" : "") + explain(s.parts) +
-      "<small>Statistical association from historical listings, not a diagnosis of any individual animal.</small>";
+      (Number(row.PhotoAmt) === 0 ? "<small><b>No photo:</b> in the 341 animals with no photo (out-of-fold test), 72% waited 31+ days but the model predicted 51% on average. Treat this estimate as too low.</small>" : "") +
+      "<small>Statistical association from historical listings, not a diagnosis of any individual animal.</small>" +
+      "<div style='margin-top:12px'><button type='button' class='primary' id='addMine'>Add to my spotlight pool</button> <span id='addMsg' class='mut' role='status'></span></div>";
+    $("addMine").addEventListener("click", function () {
+      var nm = ($("Name").value || "").trim() || ("My animal " + (mine.length + 1));
+      var a = JSON.parse(JSON.stringify(lastChecked)); a.Name = nm; a.mine = true; mine.push(a);
+      $("addMsg").textContent = "Added " + nm + ". Open the Spotlight queue tab to see the ranking."; renderPets();
+    });
   });
+  var lastChecked = null;
 
   // demo pool (synthetic, seeded)
   var seed = 11;
@@ -206,17 +230,22 @@ var RESULTS = {"base_rate":0.4972987394117255,"cost":{"egress_cost_eur_at_0_08_p
   var pool = makePool(), ledgerN = 0, ledgerSum = 0, current = null, openedAt = 0, lastPledge = 0;
   function renderPets() {
     var k = parseInt($("slots").value, 10);
-    var scored = pool.map(function (p) { return {p: p, s: PawScore.score(MODEL, p)}; }).sort(function (a, b) { return b.s.p - a.s.p; });
+    var base = $("mode").value === "mine" ? mine : mine.concat(pool);
+    $("mineNote").textContent = mine.length ? mine.length + " of your animals in the pool." : "Add animals from the \"Check an animal\" tab to rank your own.";
+    if (!base.length) { $("pets").innerHTML = "<p class='mut'>No animals yet. Check an animal and press \"Add to my spotlight pool\".</p>"; return; }
+    var scored = base.map(function (p) { return {p: p, s: PawScore.score(MODEL, p)}; }).sort(function (a, b) { return b.s.p - a.s.p; });
     $("pets").innerHTML = scored.map(function (x, i) {
-      var hot = i < k, pct = Math.round(x.s.p * 100), sp = x.p.Type === 1 ? "Dog" : "Cat";
-      return "<div class='pet" + (hot ? " spot" : "") + "'><span class='badge" + (hot ? " hot" : "") + "'>" + (hot ? "Spotlight" : "Listed") + "</span> <small>synthetic</small>" +
-        "<h4 style='margin:6px 0 0'>" + x.p.Name + "</h4><small>" + sp + ", " + x.p.Age + " months</small><div class='bar'><i style='width:" + pct + "%'></i></div><small>" + pct + "% chance of waiting 31+ days</small>" +
-        (hot ? "<div style='margin-top:8px'><button class='primary' data-name='" + x.p.Name + "'>Sponsor care</button></div>" : "") + "</div>";
+      var hot = i < k, pct = Math.round(x.s.p * 100), sp = Number(x.p.Type) === 1 ? "Dog" : "Cat";
+      return "<div class='pet" + (hot ? " spot" : "") + "'><span class='badge" + (hot ? " hot" : "") + "'>" + (hot ? "Spotlight" : "Listed") + "</span> <small>" + (x.p.mine ? "yours" : "synthetic") + "</small>" +
+        "<h4 style='margin:6px 0 0'>" + esc(x.p.Name) + "</h4><small>" + sp + ", " + x.p.Age + " months</small><div class='bar'><i style='width:" + pct + "%'></i></div><small>" + pct + "% chance of waiting 31+ days</small>" +
+        (hot ? "<div style='margin-top:8px'><button class='primary' data-name='" + esc(x.p.Name) + "'>Sponsor care</button></div>" : "") + "</div>";
     }).join("");
     document.querySelectorAll("#pets button[data-name]").forEach(function (b) { b.addEventListener("click", function () {
       current = b.dataset.name; $("dname").textContent = current; $("gmsg").textContent = ""; $("website").value = ""; openedAt = Date.now(); $("dlg").showModal(); }); });
   }
   $("slots").addEventListener("change", renderPets);
+  $("mode").addEventListener("change", renderPets);
+  $("clearMine").addEventListener("click", function () { mine = []; renderPets(); });
   $("reshuffle").addEventListener("click", function () { pool = makePool(); renderPets(); });
   $("cancel").addEventListener("click", function () { $("dlg").close(); });
   $("pledge").addEventListener("submit", function (e) {
