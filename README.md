@@ -4,7 +4,7 @@ Near-zero-cost fundraising spotlight for animal rescuers. Cheap logistic regress
 ## Links
 - Live app (static, runs in the browser): https://niki4on.github.io/pawpledge-lite/
 - Public Kaggle notebook (real data, all numbers below come from it): https://www.kaggle.com/code/mykytaalkhanov/notebook5abb8d1fd4
-- Demo video (94 s): https://youtu.be/_aT9deDxRz0
+- Demo video (136 s, narrated): https://youtu.be/kW1-C12HhGM
 
 ## Results (14,993 animals, 5-fold CV grouped by rescuer)
 | Model | AUC | Precision at top 20% |
