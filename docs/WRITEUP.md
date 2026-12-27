@@ -21,6 +21,8 @@ The gain over the age-only rule is +0.067 AUC, 95% CI [0.054, 0.081], from a boo
 
 **Spotlight test (held-out predictions).** Pool of 40 animals, 5 slots. Share of the 5 slots that go to animals that really waited: random 0.50, age-only 0.59, this model 0.75.
 
+![Spotlight test](docs/fig_spotlight.png)
+
 **Photo tips: negative result.** A ridge model on Pawpularity photo flags explains almost nothing on held-out data (R2 = 0.0006). The app shows no photo advice.
 
 **Abuse resistance (simulated traffic).** Honeypot field, minimum dwell time, and at most 2 pledges per minute. On simulated sessions 97.9% of bots were blocked and 0.2% of humans wrongly blocked. This stops simple bots only. Production needs the payment provider's fraud checks and a CAPTCHA.
